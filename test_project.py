@@ -66,3 +66,27 @@ def test_실제_가계부는_100행이_남고_4행이_버려진다():
     assert len(행들) == 104
     assert len(남김) == 100
     assert 버림 == {"수치가 비어 있음": 4, "숫자가 아님": 0, "범위 밖": 0}
+
+
+# ---- feat 로 늘어난 기능의 테스트 ----
+
+def test_찾기는_그_분류의_행만_남긴다():
+    남김 = [("d", "식비", 1), ("d", "교통", 2), ("d", "식비", 3)]
+    assert main.찾기(남김, "식비") == [("d", "식비", 1), ("d", "식비", 3)]
+
+
+def test_없는_분류를_찾으면_빈_목록이다():
+    assert main.찾기([("d", "식비", 1)], "없는분류") == []
+
+
+def test_내보내기는_합계를_큰_순으로_CSV에_저장한다():
+    import csv
+    import os
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as 폴더:
+        경로 = os.path.join(폴더, "결과.csv")
+        main.내보내기({"식비": 300, "교통": 500}, 경로)
+        with open(경로, encoding="utf-8-sig", newline="") as f:
+            줄들 = list(csv.reader(f))
+    assert 줄들 == [["분류", "합계"], ["교통", "500"], ["식비", "300"]]
